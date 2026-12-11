@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nail Studio</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nail Studio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#d92d68">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="A small business manager for a home nail studio. Add clients, book appointments on a calendar, mark them done with tips, log supply costs, and see revenue, profit, margin and per-client stats with friendly explanations of business ideas. Pink and mint, touch-friendly, works like a simple salon booking app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cheerful, clear, grown-up enough for an 11-year-old who runs a real little business.
+IDEA: a nail salon's appointment book and polish shelf.
+PICTURE: the working app itself, led by a polish bottle mark and big tappable cards.
+COLOUR and TYPE: polish pink dominant, mint support, gold accent on blush; Nunito rounded.
+LAYOUT: top bar, one view at a time, bottom tab bar; two columns on wide iPad.
+*/
+:root{--bg:#fff3f6;--card:#fff;--ink:#2b1420;--muted:#7a5566;--pink:#d92d68;--pinks:#ffdbe7;--mint:#0d8f7e;--mints:#d3f3ec;--gold:#e8a900;--golds:#fff1c7;--line:#f2cddb;--red:#c62828;--shadow:0 2px 0 rgba(120,20,60,.06),0 8px 24px rgba(120,20,60,.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c0e15;--card:#2a1620;--ink:#fbeef3;--muted:#cda4b5;--pink:#ff5c93;--pinks:#4b1e31;--mint:#43d7c1;--mints:#123630;--gold:#ffc93c;--golds:#3b2f0e;--line:#47283a;--red:#ff7676;--shadow:none}}
+:root[data-theme=dark]{--bg:#1c0e15;--card:#2a1620;--ink:#fbeef3;--muted:#cda4b5;--pink:#ff5c93;--pinks:#4b1e31;--mint:#43d7c1;--mints:#123630;--gold:#ffc93c;--golds:#3b2f0e;--line:#47283a;--red:#ff7676;--shadow:none}
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:900;text-wrap:balance}
+h2{font-size:26px}h3{font-size:19px;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--pink);color:#fff}
+.top h1{font-size:24px;flex:1}.top svg{flex:none}
+.banner{margin:12px auto 0;max-width:1100px;padding:10px 16px;border-radius:14px;background:var(--golds);font-weight:700;font-size:15px;width:calc(100% - 32px)}
+.banner:empty{display:none}
+main{max-width:1100px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom))}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.sub{color:var(--muted);font-size:15px;margin:2px 0 0}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:clamp(24px,4vw,32px);font-weight:900;white-space:nowrap;line-height:1.15}
+.tile span{font-size:14px;color:var(--muted);font-weight:700}
+.tile.pink{background:var(--pink);color:#fff;border-color:transparent}.tile.pink span{color:#ffe3ec}
+.tile.mint b{color:var(--mint)}.tile.neg b{color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:var(--pink);color:#fff;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:var(--pinks);color:var(--pink)}.btn.mint{background:var(--mint);color:#fff}.btn.small{min-height:40px;padding:0 14px;font-size:15px}
+.btn.danger{background:transparent;color:var(--red);border:2px solid currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.day:focus-visible,.row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;width:100%;text-align:start;cursor:pointer;box-shadow:var(--shadow)}
+.row .grow{flex:1}.row .t{font-weight:800}.row .m{font-size:14px;color:var(--muted)}
+.when{flex:none;width:64px;text-align:center;font-weight:900;line-height:1.1}.when small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.amt{font-weight:900;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--pinks);color:var(--pink);white-space:nowrap}
+.chip.done{background:var(--mints);color:var(--mint)}.chip.late{background:var(--golds);color:var(--ink)}.chip.cx{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.appt{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
+.appt .top2{display:flex;gap:12px;align-items:center}
+.empty{padding:22px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .dn{font-size:12px;font-weight:800;color:var(--muted);padding:4px 0}
+.day{min-height:48px;border-radius:12px;border:0;background:transparent;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
+.day.out{opacity:.35}.day.today{box-shadow:inset 0 0 0 2px var(--pink)}.day.sel{background:var(--pink);color:#fff}
+.dots{display:flex;gap:2px;height:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--pink)}.day.sel .dots i{background:#fff}.dots i.d{background:var(--mint)}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.icon{width:44px;height:44px;border-radius:50%;border:0;background:var(--pinks);color:var(--pink);font-weight:900;font-size:20px;cursor:pointer}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .tr{display:grid;gap:4px}.bar .tr div{height:14px;border-radius:7px;min-width:3px}
+.bar .r{background:var(--pink)}.bar .c{background:var(--mint)}
+.legend{display:flex;gap:14px;font-size:14px;color:var(--muted);margin:4px 0 12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-inline-end:5px}
+.learn{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.learn .card{background:var(--mints);border-color:transparent;box-shadow:none}
+.learn h3{color:var(--mint);margin-bottom:4px}.learn p{margin:0;font-size:16px}
+.callout{background:var(--golds);border-radius:18px;padding:14px 16px;font-weight:700;margin-bottom:16px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg);border-radius:14px;padding:10px 12px}.kv b{display:block;font-size:20px;font-weight:900;white-space:nowrap}.kv span{font-size:13px;color:var(--muted);font-weight:700}
+section+section{margin-top:22px}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;border-radius:14px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:800}
+nav.tabs a[aria-current=page]{color:var(--pink);background:var(--pinks)}
+nav.tabs svg{width:24px;height:24px}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(40,8,22,.45);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.scrim[hidden]{display:none}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media(min-width:700px){.scrim{align-items:center;padding:20px}.sheet{border-radius:24px}}
+.sheet h2{margin-bottom:14px}
+form label{display:block;font-weight:800;font-size:15px;margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:5px;min-height:48px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-size:17px}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;align-items:end;margin-bottom:8px}
+.svc input{margin:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;z-index:30;max-width:90vw;text-align:center}
+.toast[hidden]{display:none}
+.hist{font-size:15px}.hist .row{box-shadow:none;cursor:default}
+.muted{color:var(--muted)}
+.backup{background:var(--mints);border-radius:18px;padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700}
+.steps{padding-inline-start:22px;margin:8px 0 14px}.steps li{margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="12" y="2" width="10" height="11" rx="3" fill="#2b1420"/><rect x="10" y="12" width="14" height="4" rx="2" fill="#ffc93c"/><path d="M8 18q0-3 3-3h12q3 0 3 3v10q0 4-4 4H12q-4 0-4-4z" fill="#fff"/><path d="M11 20h3v8h-3z" fill="#ffd0df"/></svg>
+  <h1 id="bizName">Nail Studio</h1>
+</header>
+<div class="banner" id="banner" role="status"></div>
+<main id="view"></main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#bookings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings</a>
+  <a href="#clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Clients</a>
+  <a href="#costs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Costs</a>
+  <a href="#stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</a>
+  <a href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</a>
+</nav>
+<div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+{
+const $ = s => document.querySelector(s);
+const view = $('#view');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+const parseD = s => { const [y, m, d] = String(s || '').split('-').map(Number); return new Date(y || 2000, (m || 1) - 1, d || 1); };
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const money = n => '₪' + (Math.round(num(n) * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const pct = n => n == null ? '–' : Math.round(n * 100) + '%';
+const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const fmtDay = s => parseD(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const fmtShort = s => parseD(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const monthName = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+const monthShort = k => { const [y, m] = k.split('-'); return new Date(+y, +m - 1, 1).toLocaleDateString('en-GB', { month: 'short' }); };
+const DEFAULT_SERVICES = [{ name: 'Classic polish', price: 20 }, { name: 'Gel-look polish', price: 30 }, { name: 'Polish + stickers', price: 25 }, { name: 'Nail art', price: 35 }];
+const CATS = ['Polish', 'Nail art & stickers', 'Tools', 'Cleaning & care', 'Other'];
+const LS = 'romy-nails-v1', LSB = 'romy-nails-last-backup';
+const standalone = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+const lastBackup = () => { try { return localStorage.getItem(LSB) || ''; } catch (e) { return ''; } };
+const daysSince = d => d ? Math.floor((new Date(today()) - new Date(d)) / 864e5) : Infinity;
+const LSP = 'romy-nails-backup-pref', LSA = 'romy-nails-backup-asked';
+const getPref = () => { try { return Object.assign({ on: true, every: 1 }, JSON.parse(localStorage.getItem(LSP) || '{}')); } catch (e) { return { on: true, every: 1 }; } };
+const setPref = p => { try { localStorage.setItem(LSP, JSON.stringify(p)); } catch (e) {} };
+const backupEvery = () => { const p = getPref(); return p.on ? p.every : 14; };
+const hasData = () => Object.keys(S.customers).length + Object.keys(S.appts).length + Object.keys(S.costs).length > 0;
+
+const S = { customers: {}, appts: {}, costs: {}, settings: null };
+let mode = 'connecting', db = null, dl = null;
+const ui = { calMonth: today().slice(0, 7), selDay: null, bFilter: 'upcoming', period: 'month', q: '' };
+
+/* ---------- storage ---------- */
+function persist() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { toast('Could not save on this iPad. Save a backup now from Settings.'); } }
+function loadLocal() { try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d) { S.customers = d.customers || {}; S.appts = d.appts || {}; S.costs = d.costs || {}; S.settings = d.settings || null; } } catch (e) {} }
+function errMsg(e) { return e && e.code === 'quota_exceeded' ? 'Storage is full. Delete some old records.' : 'That didn\'t save. Check the internet and try again.'; }
+async function put(coll, id, obj) {
+  if (mode === 'cloud') { try { await db.collection(coll).doc(id).set(obj); } catch (e) { toast(errMsg(e)); throw e; } }
+  else if (mode === 'local') { S[coll][id] = obj; persist(); render(); }
+  else { toast('Still opening your records, try again in a moment'); throw new Error('wait'); }
+}
+async function del(coll, id) {
+  if (mode === 'cloud') { try { await db.collection(coll).doc(id).delete(); } catch (e) { toast(errMsg(e)); throw e; } }
+  else if (mode === 'local') { delete S[coll][id]; persist(); render(); }
+  else { toast('Still opening your records'); throw new Error('wait'); }
+}
+async function putSettings(obj) {
+  if (mode === 'cloud') { try { await db.doc('meta/settings').set(obj); } catch (e) { toast(errMsg(e)); throw e; } }
+  else if (mode === 'local') { S.settings = obj; persist(); render(); }
+  else { toast('Still opening your records'); throw new Error('wait'); }
+}
+const settings = () => S.settings || { bizName: "Nail Studio", services: DEFAULT_SERVICES };
+
+let pendingRender = false;
+function setBanner(t) { $('#banner').textContent = t || ''; }
+
+function startCloud() {
+  mode = 'cloud';
+  const fresh = {};
+  const timer = setTimeout(() => setBanner('Your saved records can\'t be reached yet. Check the internet connection.'), 10000);
+  const ready = () => { if (fresh.customers && fresh.appts && fresh.costs && fresh.settings) { clearTimeout(timer); setBanner(''); } };
+  const fail = () => { clearTimeout(timer); setBanner('Your saved records can\'t be reached right now. Try opening the page again later.'); };
+  for (const coll of ['customers', 'appts', 'costs']) {
+    db.collection(coll).onSnapshot(snap => {
+      const m = {}; for (const d of snap.docs) m[d.id] = { ...d.data() };
+      S[coll] = m; if (!snap.metadata.fromCache) fresh[coll] = true; ready(); render();
+    }, fail);
+  }
+  db.doc('meta/settings').onSnapshot(snap => {
+    S.settings = snap.exists ? { ...snap.data() } : null; if (!snap.metadata.fromCache) fresh.settings = true; ready(); render();
+  }, fail);
+}
+
+/* ---------- derived data ---------- */
+const appts = () => Object.entries(S.appts).map(([id, a]) => ({ id, ...a }));
+const costs = () => Object.entries(S.costs).map(([id, c]) => ({ id, ...c }));
+const clients = () => Object.entries(S.customers).map(([id, c]) => ({ id, ...c })).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+const key = a => (a.date || '') + ' ' + (a.time || '');
+const rev = a => num(a.price) + num(a.tip);
+const cname = id => (S.customers[id] && S.customers[id].name) || 'Former client';
+const inPeriod = (d, p) => p === 'all' || (p === 'month' ? String(d).slice(0, 7) === today().slice(0, 7) : String(d).slice(0, 4) === today().slice(0, 4));
+function statusOf(a) { if (a.status === 'done') return 'done'; if (a.status === 'cancelled') return 'cx'; return a.date < today() ? 'late' : 'booked'; }
+
+function bizStats(p) {
+  const all = appts();
+  const done = all.filter(a => a.status === 'done' && inPeriod(a.date, p));
+  const cx = all.filter(a => a.status === 'cancelled' && inPeriod(a.date, p)).length;
+  const revenue = sum(done, rev), tips = sum(done, a => num(a.tip));
+  const cost = sum(costs().filter(c => inPeriod(c.date, p)), c => num(c.amount));
+  const profit = revenue - cost;
+  const byClient = {};
+  for (const a of done) { const b = byClient[a.customerId] || (byClient[a.customerId] = { id: a.customerId, n: 0, total: 0 }); b.n++; b.total += rev(a); }
+  const ranked = Object.values(byClient).sort((a, b) => b.total - a.total);
+  const svc = {};
+  for (const a of done) svc[a.service || 'Other'] = (svc[a.service || 'Other'] || 0) + 1;
+  return {
+    done, n: done.length, cx, revenue, tips, cost, profit,
+    margin: revenue > 0 ? profit / revenue : null,
+    avg: done.length ? sum(done, a => num(a.price)) / done.length : 0,
+    costPer: done.length ? cost / done.length : null,
+    top: ranked.slice(0, 5), clientsServed: ranked.length,
+    repeat: ranked.filter(c => c.n >= 2).length,
+    services: Object.entries(svc).sort((a, b) => b[1] - a[1])
+  };
+}
+function months() {
+  const m = {};
+  for (const a of appts()) if (a.status === 'done' && a.date) { const k = a.date.slice(0, 7); (m[k] = m[k] || { r: 0, c: 0 }).r += rev(a); }
+  for (const c of costs()) if (c.date) { const k = c.date.slice(0, 7); (m[k] = m[k] || { r: 0, c: 0 }).c += num(c.amount); }
+  return m;
+}
+function clientStats(id) {
+  const mine = appts().filter(a => a.customerId === id).sort((a, b) => key(b).localeCompare(key(a)));
+  const done = mine.filter(a => a.status === 'done');
+  const total = sum(done, rev);
+  const fav = {}; for (const a of done) fav[a.service] = (fav[a.service] || 0) + 1;
+  const next = mine.filter(a => statusOf(a) === 'booked').sort((a, b) => key(a).localeCompare(key(b)))[0];
+  return { mine, visits: done.length, total, avg: done.length ? total / done.length : 0, last: done[0] && done[0].date, first: done.length ? done[done.length - 1].date : null, next, fav: Object.entries(fav).sort((a, b) => b[1] - a[1])[0], cx: mine.filter(a => a.status === 'cancelled').length };
+}
+
+/* ---------- pieces ---------- */
+const tile = (label, value, cls = '') => `<div class="tile ${cls}"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
+const chip = st => ({ booked: '<span class="chip">Booked</span>', late: '<span class="chip late">Needs finishing</span>', done: '<span class="chip done">Done</span>', cx: '<span class="chip cx">Cancelled</span>' })[st];
+function apptCard(a) {
+  const st = statusOf(a);
+  const acts = st === 'done' ? `<button class="btn small ghost" data-act="editAppt" data-id="${esc(a.id)}">Edit</button><button class="btn small ghost" data-act="reopen" data-id="${esc(a.id)}">Undo done</button>`
+    : st === 'cx' ? `<button class="btn small ghost" data-act="reopen" data-id="${esc(a.id)}">Book again</button><button class="btn small danger" data-act="delAppt" data-id="${esc(a.id)}">Delete</button>`
+    : `<button class="btn small mint" data-act="finish" data-id="${esc(a.id)}">Done ✓</button><button class="btn small ghost" data-act="editAppt" data-id="${esc(a.id)}">Edit</button><button class="btn small ghost" data-act="cancel" data-id="${esc(a.id)}">Cancel</button>`;
+  const amount = st === 'done' ? money(rev(a)) + (num(a.tip) ? ` <span class="m">incl. ${money(a.tip)} tip</span>` : '') : money(a.price);
+  return `<div class="appt"><div class="top2"><div class="when">${esc(a.time || '–')}<small>${esc(fmtShort(a.date))}</small></div><div class="grow"><div class="t">${esc(cname(a.customerId))} ${chip(st)}</div><div class="m">${esc(a.service || '')}${a.notes ? ' · ' + esc(a.notes) : ''}</div></div><div class="amt">${amount}</div></div><div class="btns">${acts}</div></div>`;
+}
+const empty = t => `<div class="empty">${t}</div>`;
+
+/* ---------- views ---------- */
+function vHome() {
+  const t = today(), all = appts();
+  const late = all.filter(a => statusOf(a) === 'late').sort((a, b) => key(a).localeCompare(key(b)));
+  const next = all.filter(a => statusOf(a) === 'booked').sort((a, b) => key(a).localeCompare(key(b))).slice(0, 5);
+  const s = bizStats('month');
+  const greet = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  const lb = lastBackup(), dsb = daysSince(lb);
+  const bk = hasData() && dsb >= backupEvery() ? `<div class="backup"><span>${lb ? `Your last backup was ${dsb} days ago.` : 'You haven\'t saved a backup yet.'} Your records live only on this iPad, so keep a copy somewhere safe.</span><button class="btn mint" data-act="export">Save a backup</button></div>` : '';
+  const first = !clients().length ? `<div class="callout">Welcome to your business book. Start by adding your first client, then book her an appointment. When it's done, tap Done ✓ and the money shows up in your stats.</div>` : '';
+  return `<div class="head"><div><h2>${greet}${settings().ownerName ? ', ' + esc(settings().ownerName) : ''}</h2><p class="sub">${esc(parseD(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</p></div>
+  <div class="btns"><button class="btn" data-act="newAppt">+ Booking</button><button class="btn ghost" data-act="newClient">+ Client</button><button class="btn ghost" data-act="newCost">+ Cost</button></div></div>
+  ${bk}${first}
+  <div class="tiles">${tile('Revenue this month', money(s.revenue), 'pink')}${tile('Costs this month', money(s.cost))}${tile('Profit this month', money(s.profit), s.profit < 0 ? 'neg' : 'mint')}${tile('Appointments done', s.n)}</div>
+  <div class="grid2"><section><div class="sec-t"><h3>Coming up</h3><a href="#bookings" class="muted">See all</a></div><div class="list">${next.map(apptCard).join('') || empty('No bookings coming up. Tap <b>+ Booking</b> to add one.')}</div></section>
+  <section style="margin-top:0">${late.length ? `<div class="sec-t"><h3>Needs finishing</h3></div><p class="sub" style="margin:-4px 0 10px">These dates have passed. Mark each one done, or cancel it if it didn't happen.</p><div class="list">${late.map(apptCard).join('')}</div>` : `<div class="sec-t"><h3>Business tip</h3></div><div class="learn"><div class="card"><h3>${s.revenue > 0 && s.profit > 0 ? 'What you keep' : 'Revenue vs profit'}</h3><p>${s.revenue > 0 && s.profit > 0 ? `This month, out of every ₪10 clients paid you, you kept about ${money(10 * s.profit / s.revenue)} after costs. That's your profit margin.` : 'Revenue is all the money clients pay you. Profit is what is left after you pay for supplies. Profit is the part the business really earned.'}</p></div></div>`}</section></div>`;
+}
+
+function vBookings() {
+  const [y, m] = ui.calMonth.split('-').map(Number);
+  const first = new Date(y, m - 1, 1), start = new Date(y, m - 1, 1 - first.getDay());
+  const byDay = {}; for (const a of appts()) if (a.status !== 'cancelled') (byDay[a.date] = byDay[a.date] || []).push(a);
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = ymd(d), list = byDay[k] || [];
+    if (i >= 35 && d.getMonth() !== m - 1) break;
+    cells += `<button class="day${d.getMonth() !== m - 1 ? ' out' : ''}${k === today() ? ' today' : ''}${k === ui.selDay ? ' sel' : ''}" data-act="day" data-id="${k}" aria-label="${esc(fmtDay(k))}, ${list.length} bookings">${d.getDate()}<span class="dots">${list.slice(0, 3).map(a => `<i class="${a.status === 'done' ? 'd' : ''}"></i>`).join('')}</span></button>`;
+  }
+  let list = appts(), title;
+  if (ui.selDay) { list = list.filter(a => a.date === ui.selDay).sort((a, b) => key(a).localeCompare(key(b))); title = fmtDay(ui.selDay); }
+  else if (ui.bFilter === 'upcoming') { list = list.filter(a => ['booked', 'late'].includes(statusOf(a))).sort((a, b) => key(a).localeCompare(key(b))); title = 'Upcoming and unfinished'; }
+  else if (ui.bFilter === 'past') { list = list.filter(a => ['done', 'cx'].includes(statusOf(a))).sort((a, b) => key(b).localeCompare(key(a))); title = 'Finished and cancelled'; }
+  else { list = list.sort((a, b) => key(b).localeCompare(key(a))); title = 'All bookings'; }
+  const segBtn = (v, l) => `<button data-act="bf" data-id="${v}" aria-pressed="${!ui.selDay && ui.bFilter === v}">${l}</button>`;
+  return `<div class="head"><div><h2>Bookings</h2><p class="sub">Tap a day to see it. Pink dots are booked, mint dots are done.</p></div><button class="btn" data-act="newAppt" data-date="${esc(ui.selDay || '')}">+ Booking</button></div>
+  <div class="grid2"><div class="card" style="align-self:start"><div class="calhead"><button class="icon" data-act="mon" data-id="-1" aria-label="Previous month">‹</button><h3>${esc(monthName(ui.calMonth))}</h3><button class="icon" data-act="mon" data-id="1" aria-label="Next month">›</button></div>
+  <div class="cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="dn">${d}</div>`).join('')}${cells}</div></div>
+  <section style="margin-top:0"><div class="seg">${segBtn('upcoming', 'Upcoming')}${segBtn('past', 'Past')}${segBtn('all', 'All')}${ui.selDay ? `<button data-act="day" data-id="${esc(ui.selDay)}" aria-pressed="true">${esc(fmtShort(ui.selDay))} ✕</button>` : ''}</div>
+  <h3 style="margin-bottom:10px">${esc(title)}</h3><div class="list">${list.map(apptCard).join('') || empty(ui.selDay ? 'Nothing on this day.' : 'No bookings here yet.')}</div></section></div>`;
+}
+
+function clientRows() {
+  const q = ui.q.trim().toLowerCase();
+  const list = clients().filter(c => !q || String(c.name).toLowerCase().includes(q) || String(c.phone || '').includes(q));
+  return list.map(c => { const s = clientStats(c.id); return `<button class="row" data-act="viewClient" data-id="${esc(c.id)}"><div class="grow"><div class="t">${esc(c.name)}</div><div class="m">${s.visits} visit${s.visits === 1 ? '' : 's'}${s.last ? ' · last ' + esc(fmtShort(s.last)) : ''}${s.next ? ' · next ' + esc(fmtShort(s.next.date)) : ''}</div></div><div class="amt">${money(s.total)}</div></button>`; }).join('') || empty(clients().length ? 'No client matches that search.' : 'No clients yet. Tap <b>+ Client</b> to add your first one.');
+}
+function vClients() {
+  return `<div class="head"><div><h2>Clients</h2><p class="sub">${clients().length} client${clients().length === 1 ? '' : 's'} · the amount is what each has paid you in total</p></div><button class="btn" data-act="newClient">+ Client</button></div>
+  <input id="q" type="search" placeholder="Search by name or phone" value="${esc(ui.q)}" aria-label="Search clients" style="margin:0 0 14px">
+  <div class="list" id="clientList">${clientRows()}</div>`;
+}
+
+function vCosts() {
+  const groups = {};
+  for (const c of costs().sort((a, b) => String(b.date).localeCompare(String(a.date)))) (groups[String(c.date).slice(0, 7)] = groups[String(c.date).slice(0, 7)] || []).push(c);
+  const body = Object.entries(groups).map(([k, list]) => `<section><div class="sec-t"><h3>${esc(monthName(k))}</h3><span class="amt">${money(sum(list, c => num(c.amount)))}</span></div><div class="list">${list.map(c => `<button class="row" data-act="editCost" data-id="${esc(c.id)}"><div class="when">${esc(fmtShort(c.date))}</div><div class="grow"><div class="t">${esc(c.item)}</div><div class="m">${esc(c.category || '')}</div></div><div class="amt">${money(c.amount)}</div></button>`).join('')}</div></section>`).join('');
+  return `<div class="head"><div><h2>Costs</h2><p class="sub">Everything you buy for the business: polish, stickers, files, remover.</p></div><button class="btn" data-act="newCost">+ Cost</button></div>
+  ${body || empty('No costs yet. When you buy supplies, add them here so you know your real profit.')}`;
+}
+
+function vStats() {
+  const p = ui.period, s = bizStats(p), M = months();
+  const now = new Date(), keys = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); keys.push(ymd(d).slice(0, 7)); }
+  const max = Math.max(1, ...keys.map(k => Math.max((M[k] || {}).r || 0, (M[k] || {}).c || 0)));
+  const best = Object.entries(M).sort((a, b) => b[1].r - a[1].r)[0];
+  const label = { month: 'this month', year: 'this year', all: 'since you started' }[p];
+  const seg = (v, l) => `<button data-act="period" data-id="${v}" aria-pressed="${p === v}">${l}</button>`;
+  const keep = s.revenue > 0 ? `Out of every ₪10 clients paid you ${label}, you kept ${money(Math.max(0, 10 * s.profit / s.revenue))}.` : 'Finish an appointment to start seeing your numbers.';
+  return `<div class="head"><div><h2>How the business is doing</h2><p class="sub">Only appointments marked done count as revenue.</p></div></div>
+  <div class="seg">${seg('month', 'This month')}${seg('year', 'This year')}${seg('all', 'All time')}</div>
+  <div class="tiles">${tile('Revenue', money(s.revenue), 'pink')}${tile('Costs', money(s.cost))}${tile('Profit', money(s.profit), s.profit < 0 ? 'neg' : 'mint')}${tile('Margin', pct(s.margin))}${tile('Appointments', s.n)}${tile('Average price', money(s.avg))}${tile('Tips', money(s.tips))}${tile('Cost per appointment', s.costPer == null ? '–' : money(s.costPer))}</div>
+  <div class="callout">${esc(keep)}${s.cx ? ` ${s.cx} appointment${s.cx === 1 ? ' was' : 's were'} cancelled ${esc(label)}.` : ''}</div>
+  <div class="grid2"><section class="card"><h3>Last 6 months</h3><div class="legend"><span><i style="background:var(--pink)"></i>Revenue</span><span><i style="background:var(--mint)"></i>Costs</span></div>
+  <div class="bars">${keys.map(k => { const d = M[k] || { r: 0, c: 0 }; return `<div class="bar"><div><b>${esc(monthShort(k))}</b><div class="muted" style="font-size:12px;white-space:nowrap">${money(d.r - d.c)} profit</div></div><div class="tr"><div class="r" style="width:${(d.r / max * 100).toFixed(1)}%" title="Revenue ${money(d.r)}"></div><div class="c" style="width:${(d.c / max * 100).toFixed(1)}%" title="Costs ${money(d.c)}"></div></div></div>`; }).join('')}</div>
+  <p class="sub" style="margin-top:12px">${best && best[1].r > 0 ? `Best month so far: <b>${esc(monthName(best[0]))}</b> with ${money(best[1].r)} revenue.` : 'Your best month will show here.'}</p></section>
+  <section class="card" style="margin-top:0"><h3>Top clients ${esc(label)}</h3><div class="list hist" style="margin-top:10px">${s.top.map((c, i) => `<div class="row"><div class="when">#${i + 1}</div><div class="grow"><div class="t">${esc(cname(c.id))}</div><div class="m">${c.n} visit${c.n === 1 ? '' : 's'}</div></div><div class="amt">${money(c.total)}</div></div>`).join('') || empty('No finished appointments yet.')}</div>
+  <div class="kv"><div><b>${s.clientsServed}</b><span>Clients served</span></div><div><b>${s.repeat}</b><span>Came back 2+ times</span></div><div><b>${s.services[0] ? esc(s.services[0][0]) : '–'}</b><span>Most popular service</span></div></div></section></div>
+  <section><div class="sec-t"><h3>Business words, explained</h3></div><div class="learn">
+  <div class="card"><h3>Revenue</h3><p>All the money clients pay you, tips included. It's the big number, but not all of it is yours to keep.</p></div>
+  <div class="card"><h3>Costs</h3><p>What you spend to do the work, like polish, stickers and files. Good supplies cost money, but they can make clients come back.</p></div>
+  <div class="card"><h3>Profit</h3><p>Revenue minus costs. It's what the business really earned. If it goes below zero, that's called a loss.</p></div>
+  <div class="card"><h3>Margin</h3><p>Profit as a percentage of revenue. A 70% margin means that out of every ₪10 a client pays, you keep ₪7.</p></div>
+  <div class="card"><h3>Average price</h3><p>What a typical appointment brings in. Offering extras like nail art can raise it, which can matter as much as finding new clients.</p></div>
+  <div class="card"><h3>Cost per appointment</h3><p>Your costs shared out over the appointments you did. If your price is far above it, each appointment earns you money.</p></div>
+  <div class="card"><h3>Repeat clients</h3><p>Clients who come back. Keeping a happy client is usually easier than finding a new one, so remember their favourite colours.</p></div>
+  </div></section>`;
+}
+
+function vSettings() {
+  const st = settings(), lb = lastBackup();
+  return `<div class="head"><div><h2>Settings</h2></div></div>
+  <div class="grid2"><section class="card"><h3>Backups</h3>
+  <p>Your records are saved only on this iPad, inside this app. Nobody else can see them, and nothing goes online. If the app is deleted from the Home Screen or the iPad is reset, the records go too, so save a backup every week or so.</p>
+  <p class="sub">${lb ? 'Last backup: ' + esc(fmtDay(lb)) : 'No backup saved yet.'}</p>
+  <h3 style="margin:14px 0 4px">Regular backup</h3><p class="sub" style="margin:0 0 8px">When a backup is due, the app asks you as you open it. An iPad doesn't let a web app save files on its own, so it needs one tap from you.</p>
+  <div class="seg">${[['1', 'Every day'], ['7', 'Every week'], ['0', 'Off']].map(([v, l]) => `<button data-act="bkpref" data-id="${v}" aria-pressed="${(getPref().on ? String(getPref().every) : '0') === v}">${l}</button>`).join('')}</div>
+  <div class="btns"><button class="btn mint" data-act="export">Save a backup</button><button class="btn ghost" data-act="import">Restore a backup</button></div>
+  <p class="sub" style="margin-top:10px">Save a backup opens the iPad's share menu. Choose <b>Save to Files</b> and pick <b>iCloud Drive</b>, so a copy is also kept in iCloud. You can also AirDrop it to a family computer. Restoring adds the records from the file and updates matching ones; it doesn't delete anything.</p></section>
+  <section class="card" style="margin-top:0"><div class="sec-t"><h3>Business and prices</h3><button class="btn small ghost" data-act="editSettings">Edit</button></div>
+  <p style="margin:0 0 10px"><b>${esc(st.bizName || "Nail Studio")}</b>${st.ownerName ? ' · run by ' + esc(st.ownerName) : ''}</p>
+  <div class="list hist">${(st.services || []).map(s => `<div class="row"><div class="grow t">${esc(s.name)}</div><div class="amt">${money(s.price)}</div></div>`).join('')}</div>
+  ${S.settings ? '' : '<p class="sub" style="margin-top:10px">These are example prices. Tap Edit to set your real ones.</p>'}
+  ${standalone() ? '' : '<div class="btns" style="margin-top:14px"><button class="btn ghost" data-act="install">How to add to Home Screen</button></div>'}</section></div>`;
+}
+
+const VIEWS = { home: vHome, bookings: vBookings, clients: vClients, costs: vCosts, stats: vStats, settings: vSettings };
+const route = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : 'home'; };
+function render() {
+  const ae = document.activeElement;
+  if (ae && view.contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)) { pendingRender = true; if (ae.id === 'q') $('#clientList').innerHTML = clientRows(); return; }
+  pendingRender = false;
+  const r = route();
+  $('#bizName').textContent = settings().bizName || "Nail Studio";
+  view.innerHTML = VIEWS[r]();
+  for (const a of document.querySelectorAll('nav.tabs a')) { if (a.getAttribute('href') === '#' + r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  const b = $('#dlBtn'); if (b) b.hidden = !dl;
+}
+view.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !(view.contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) render(); }, 0));
+view.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value; $('#clientList').innerHTML = clientRows(); } });
+addEventListener('hashchange', () => { closeSheet(); render(); scrollTo(0, 0); });
+
+/* ---------- sheets ---------- */
+const scrim = $('#scrim'), sheet = $('#sheet');
+function openSheet(html) { sheet.innerHTML = html; scrim.hidden = false; const f = sheet.querySelector('input:not([type=hidden]),select'); if (f && matchMedia('(hover:hover)').matches) f.focus(); }
+function closeSheet() { scrim.hidden = true; sheet.innerHTML = ''; }
+scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !scrim.hidden) closeSheet(); });
+let tt; function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 2600); }
+function confirmSheet(msg, ok, fn, danger = true) {
+  openSheet(`<h2>Are you sure?</h2><p>${msg}</p><div class="acts"><button class="btn ghost" data-act="close">Keep it</button><button class="btn ${danger ? 'danger' : ''}" id="okBtn">${esc(ok)}</button></div>`);
+  $('#okBtn').onclick = async () => { try { await fn(); closeSheet(); } catch (e) {} };
+}
+const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(l)}</option>`;
+const close = '<button type="button" class="btn ghost" data-act="close">Cancel</button>';
+
+function apptForm(id, preset = {}) {
+  const a = id ? { ...S.appts[id] } : { customerId: preset.customerId || '', date: preset.date || today(), time: '16:00', service: (settings().services[0] || {}).name || '', price: (settings().services[0] || {}).price || '', notes: '', status: 'booked' };
+  const svcs = settings().services || [];
+  const hasSvc = svcs.some(s => s.name === a.service);
+  openSheet(`<form data-form="appt" data-id="${esc(id || '')}"><h2>${id ? 'Edit booking' : 'New booking'}</h2>
+  <label>Client<select name="customerId" required>${opt('', 'Choose a client', !a.customerId)}${clients().map(c => opt(c.id, c.name, c.id === a.customerId)).join('')}${opt('__new', '+ Add a new client…', false)}</select></label>
+  <label id="newName" hidden>New client's name<input name="newName" autocomplete="off"></label>
+  <div class="two"><label>Date<input type="date" name="date" value="${esc(a.date)}" required></label><label>Time<input type="time" name="time" value="${esc(a.time)}" step="900"></label></div>
+  <label>Service<select name="service">${svcs.map(s => opt(s.name, s.name + ' · ' + money(s.price), s.name === a.service)).join('')}${!hasSvc && a.service ? opt(a.service, a.service, true) : ''}</select></label>
+  <div class="two"><label>Price (₪)<input type="number" inputmode="decimal" name="price" min="0" step="0.5" value="${esc(a.price)}" required></label>${a.status === 'done' ? `<label>Tip (₪)<input type="number" inputmode="decimal" name="tip" min="0" step="0.5" value="${esc(a.tip || 0)}"></label>` : '<span></span>'}</div>
+  <label>Notes<textarea name="notes" placeholder="Colours, design ideas…">${esc(a.notes || '')}</textarea></label>
+  <div class="acts">${id ? `<button type="button" class="btn danger" data-act="delAppt" data-id="${esc(id)}">Delete</button>` : ''}${close}<button class="btn">Save booking</button></div></form>`);
+}
+function finishForm(id) {
+  const a = S.appts[id];
+  openSheet(`<form data-form="finish" data-id="${esc(id)}"><h2>Finish appointment</h2><p class="sub" style="margin:-6px 0 14px">${esc(cname(a.customerId))} · ${esc(a.service || '')} · ${esc(fmtDay(a.date))}</p>
+  <div class="two"><label>Price paid (₪)<input type="number" inputmode="decimal" name="price" min="0" step="0.5" value="${esc(a.price)}" required></label><label>Tip (₪)<input type="number" inputmode="decimal" name="tip" min="0" step="0.5" value="${esc(a.tip || 0)}"></label></div>
+  <p class="sub">A tip is extra money a happy client gives you. It counts as revenue too.</p>
+  <div class="acts">${close}<button class="btn mint">Mark done ✓</button></div></form>`);
+}
+function clientForm(id) {
+  const c = id ? S.customers[id] : {};
+  openSheet(`<form data-form="client" data-id="${esc(id || '')}"><h2>${id ? 'Edit client' : 'New client'}</h2>
+  <label>Name<input name="name" value="${esc(c.name || '')}" required autocomplete="off"></label>
+  <div class="two"><label>Phone<input type="tel" name="phone" value="${esc(c.phone || '')}" autocomplete="off"></label><label>Birthday<input type="date" name="birthday" value="${esc(c.birthday || '')}"></label></div>
+  <label>Notes<textarea name="notes" placeholder="Favourite colours, nail shape, things to remember">${esc(c.notes || '')}</textarea></label>
+  <div class="acts">${close}<button class="btn">Save client</button></div></form>`);
+}
+function clientSheet(id) {
+  const c = S.customers[id]; if (!c) return;
+  const s = clientStats(id);
+  openSheet(`<h2>${esc(c.name)}</h2><p class="sub" style="margin:-8px 0 0">${[c.phone, c.birthday ? 'Birthday ' + fmtShort(c.birthday) : ''].filter(Boolean).map(esc).join(' · ')}</p>
+  ${c.notes ? `<p>${esc(c.notes)}</p>` : ''}
+  <div class="kv"><div><b>${s.visits}</b><span>Visits</span></div><div><b>${money(s.total)}</b><span>Total spent</span></div><div><b>${money(s.avg)}</b><span>Average visit</span></div><div><b>${s.last ? esc(fmtShort(s.last)) : '–'}</b><span>Last visit</span></div><div><b>${s.next ? esc(fmtShort(s.next.date)) : '–'}</b><span>Next booking</span></div><div><b>${s.fav ? esc(s.fav[0]) : '–'}</b><span>Favourite service</span></div></div>
+  ${s.first ? `<p class="sub">Client since ${esc(fmtDay(s.first))}${s.cx ? ` · ${s.cx} cancelled` : ''}</p>` : ''}
+  <div class="btns" style="margin:10px 0 16px"><button class="btn" data-act="newAppt" data-cust="${esc(id)}">Book her</button><button class="btn ghost" data-act="editClient" data-id="${esc(id)}">Edit</button><button class="btn danger" data-act="delClient" data-id="${esc(id)}">Delete</button></div>
+  <h3>History</h3><div class="list hist" style="margin-top:8px">${s.mine.map(a => `<div class="row"><div class="when">${esc(fmtShort(a.date))}</div><div class="grow"><div class="t">${esc(a.service || '')} ${chip(statusOf(a))}</div></div><div class="amt">${money(a.status === 'done' ? rev(a) : a.price)}</div></div>`).join('') || empty('No bookings yet.')}</div>
+  <div class="acts"><button class="btn ghost" data-act="close">Close</button></div>`);
+}
+function costForm(id) {
+  const c = id ? S.costs[id] : { date: today(), category: CATS[0] };
+  openSheet(`<form data-form="cost" data-id="${esc(id || '')}"><h2>${id ? 'Edit cost' : 'New cost'}</h2>
+  <label>What did you buy?<input name="what" value="${esc(c.item || '')}" required placeholder="e.g. 3 pink polishes" autocomplete="off"></label>
+  <label>Type<select name="category">${CATS.map(k => opt(k, k, k === c.category)).join('')}${c.category && !CATS.includes(c.category) ? opt(c.category, c.category, true) : ''}</select></label>
+  <div class="two"><label>Date<input type="date" name="date" value="${esc(c.date || today())}" required></label><label>Amount (₪)<input type="number" inputmode="decimal" name="amount" min="0" step="0.1" value="${esc(c.amount ?? '')}" required></label></div>
+  <div class="acts">${id ? `<button type="button" class="btn danger" data-act="delCost" data-id="${esc(id)}">Delete</button>` : ''}${close}<button class="btn">Save cost</button></div></form>`);
+}
+function settingsForm() {
+  const st = settings();
+  const row = (s = { name: '', price: '' }) => `<div class="svc"><input name="sn" value="${esc(s.name)}" placeholder="Service name" aria-label="Service name"><input name="sp" type="number" inputmode="decimal" min="0" step="0.5" value="${esc(s.price)}" placeholder="₪" aria-label="Price"><button type="button" class="icon" data-act="rmSvc" aria-label="Remove service">✕</button></div>`;
+  openSheet(`<form data-form="settings"><h2>Business and prices</h2>
+  <label>Your first name<input name="ownerName" value="${esc(st.ownerName || '')}" autocomplete="off"></label>
+  <label>Business name<input name="bizName" value="${esc(st.bizName || "Nail Studio")}" required></label>
+  <h3 style="margin:6px 0 8px">Services and prices</h3><div id="svcs">${(st.services || []).map(row).join('')}</div>
+  <button type="button" class="btn small ghost" data-act="addSvc">+ Add service</button>
+  <div class="acts">${close}<button class="btn">Save</button></div></form>`);
+  sheet._row = row;
+}
+
+/* ---------- backup ---------- */
+const backupText = () => JSON.stringify({ app: 'romy-nails', version: 1, exportedAt: new Date().toISOString(), customers: S.customers, appts: S.appts, costs: S.costs, settings: S.settings }, null, 1);
+async function doImport(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { toast('That file isn\'t a backup from this app'); return; }
+  if (!d || d.app !== 'romy-nails') { toast('That file isn\'t a backup from this app'); return; }
+  const items = [];
+  for (const coll of ['customers', 'appts', 'costs']) for (const [id, v] of Object.entries(d[coll] || {})) if (/^[A-Za-z0-9_.~:@+-]{1,100}$/.test(id) && v && typeof v === 'object') items.push([coll, id, v]);
+  confirmSheet(`Restore ${items.length} record${items.length === 1 ? '' : 's'} from this backup? Records with the same ID will be updated; nothing gets deleted.`, 'Restore', async () => {
+    if (mode === 'local') { for (const [c, id, v] of items) S[c][id] = v; if (d.settings) S.settings = d.settings; persist(); render(); toast('Backup restored'); return; }
+    let n = 0; for (const [c, id, v] of items) { await put(c, id, v); if (++n % 10 === 0) toast(`Restoring… ${n} of ${items.length}`); }
+    if (d.settings) await putSettings(d.settings);
+    toast('Backup restored');
+  }, false);
+}
+$('#fileIn').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) doImport(await f.text()); });
+
+/* ---------- actions ---------- */
+const ACT = {
+  close: closeSheet,
+  newAppt: (id, b) => { if (!clients().length && !b.dataset.cust) { toast('Add a client first, or pick "+ Add a new client" in the form'); } apptForm(null, { customerId: b.dataset.cust, date: b.dataset.date }); },
+  editAppt: id => apptForm(id),
+  finish: id => finishForm(id),
+  cancel: id => confirmSheet(`Cancel ${esc(cname(S.appts[id].customerId))}'s booking on ${esc(fmtDay(S.appts[id].date))}?`, 'Cancel booking', () => put('appts', id, { ...S.appts[id], status: 'cancelled' })),
+  reopen: id => { const was = S.appts[id].status, a = { ...S.appts[id], status: 'booked' }; delete a.tip; delete a.doneAt; put('appts', id, a).then(() => { toast('Back to booked'); if (was === 'cancelled' && a.date < today()) apptForm(id); }).catch(() => {}); },
+  delAppt: id => confirmSheet('Delete this booking for good?', 'Delete', () => del('appts', id)),
+  newClient: () => clientForm(),
+  editClient: id => clientForm(id),
+  viewClient: id => clientSheet(id),
+  delClient: id => { const n = appts().filter(a => a.customerId === id).length; confirmSheet(`Delete ${esc(S.customers[id].name)}?${n ? ` Her ${n} booking${n === 1 ? '' : 's'} will stay in your records as "Former client".` : ''}`, 'Delete client', () => del('customers', id)); },
+  newCost: () => costForm(),
+  editCost: id => costForm(id),
+  delCost: id => confirmSheet('Delete this cost?', 'Delete', () => del('costs', id)),
+  day: id => { ui.selDay = ui.selDay === id ? null : id; render(); },
+  bf: id => { ui.bFilter = id; ui.selDay = null; render(); },
+  mon: id => { const [y, m] = ui.calMonth.split('-').map(Number); ui.calMonth = ymd(new Date(y, m - 1 + Number(id), 1)).slice(0, 7); render(); },
+  period: id => { ui.period = id; render(); },
+  editSettings: settingsForm,
+  addSvc: () => $('#svcs').insertAdjacentHTML('beforeend', sheet._row()),
+  rmSvc: (id, b) => b.closest('.svc').remove(),
+  export: async () => {
+    const name = 'romys-nails-backup-' + today() + '.json', text = backupText();
+    const done = () => { try { localStorage.setItem(LSB, today()); } catch (e) {} closeSheet(); render(); toast('Backup saved'); };
+    let file = null; try { file = new File([text], name, { type: 'application/json' }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); done(); return; }
+      catch (e) { if (e && e.name === 'AbortError') { toast('Backup not saved'); return; } }
+    }
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done(); }
+    catch (e) { ACT.copy(); }
+  },
+  bkpref: id => { const p = getPref(); if (id === '0') p.on = false; else { p.on = true; p.every = Number(id); } setPref(p); render(); toast(p.on ? (p.every === 1 ? 'You\'ll be asked to back up every day' : 'You\'ll be asked to back up every week') : 'Backup reminders are off'); },
+  install: () => openSheet(`<h2>Add the app to the Home Screen</h2><ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>. If you see <b>Open as Web App</b>, leave it switched on.</li><li>You can rename the icon here, for example to your business name. Tap <b>Add</b>, then open the app from its new icon.</li></ol><p class="sub">Always open it from the icon. Records you type into the Safari tab are kept separately and won't show up in the app.</p><div class="acts"><button class="btn ghost" data-act="close">Got it</button></div>`),
+  copy: async () => { try { await navigator.clipboard.writeText(backupText()); try { localStorage.setItem(LSB, today()); } catch (e) {} toast('Backup copied. Paste it into a note to keep it safe.'); } catch (e) { openSheet(`<h2>Your backup</h2><p class="sub">Select all of this text and copy it somewhere safe.</p><textarea readonly style="min-height:240px;font-size:13px">${esc(backupText())}</textarea><div class="acts"><button class="btn ghost" data-act="close">Close</button></div>`); } },
+  import: () => openSheet(`<h2>Restore a backup</h2><p>Choose a backup file, or paste the backup text below.</p><div class="btns" style="margin-bottom:12px"><button class="btn mint" data-act="pickFile">Choose backup file</button></div><p class="sub">Backups from the online version of this app work here too.</p><form data-form="paste"><label>Backup text<textarea name="t" style="min-height:140px;font-size:13px"></textarea></label><div class="acts">${close}<button class="btn">Restore pasted text</button></div></form>`),
+  pickFile: () => $('#fileIn').click()
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; e.preventDefault(); const f = ACT[b.dataset.act]; if (f) f(b.dataset.id, b); });
+document.addEventListener('change', e => {
+  const f = e.target.form; if (!f) return;
+  if (f.dataset.form === 'appt' && e.target.name === 'service') { const s = (settings().services || []).find(x => x.name === e.target.value); if (s) f.elements.price.value = s.price; }
+  if (f.dataset.form === 'appt' && e.target.name === 'customerId') { const isNew = e.target.value === '__new'; $('#newName').hidden = !isNew; f.elements.newName.required = isNew; if (isNew) f.elements.newName.focus(); }
+});
+
+const FORMS = {
+  async appt(f) {
+    const id = f.dataset.id || uid(), old = S.appts[id] || {};
+    let customerId = f.elements.customerId.value;
+    if (customerId === '__new') { const name = f.elements.newName.value.trim(); if (!name) return; customerId = uid(); await put('customers', customerId, { name, phone: '', notes: '', createdAt: new Date().toISOString() }); }
+    const a = { ...old, customerId, date: f.elements.date.value, time: f.elements.time.value, service: f.elements.service.value, price: num(f.elements.price.value), notes: f.elements.notes.value.trim(), status: old.status || 'booked', createdAt: old.createdAt || new Date().toISOString() };
+    if (f.elements.tip) a.tip = num(f.elements.tip.value);
+    await put('appts', id, a); closeSheet(); toast(f.dataset.id ? 'Booking updated' : 'Booking saved');
+  },
+  async finish(f) { const id = f.dataset.id; await put('appts', id, { ...S.appts[id], price: num(f.elements.price.value), tip: num(f.elements.tip.value), status: 'done', doneAt: new Date().toISOString() }); closeSheet(); toast('Nice work! ' + money(num(f.elements.price.value) + num(f.elements.tip.value)) + ' added to revenue'); },
+  async client(f) { const id = f.dataset.id || uid(), old = S.customers[id] || {}; await put('customers', id, { ...old, name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim(), birthday: f.elements.birthday.value, notes: f.elements.notes.value.trim(), createdAt: old.createdAt || new Date().toISOString() }); closeSheet(); toast('Client saved'); },
+  async cost(f) { const id = f.dataset.id || uid(), old = S.costs[id] || {}; await put('costs', id, { ...old, item: f.elements.what.value.trim(), category: f.elements.category.value, date: f.elements.date.value, amount: num(f.elements.amount.value), createdAt: old.createdAt || new Date().toISOString() }); closeSheet(); toast('Cost saved'); },
+  async settings(f) {
+    const names = [...f.querySelectorAll('[name=sn]')].map(i => i.value.trim()), prices = [...f.querySelectorAll('[name=sp]')].map(i => num(i.value));
+    const services = names.map((n, i) => ({ name: n, price: prices[i] })).filter(s => s.name);
+    await putSettings({ ownerName: f.elements.ownerName.value.trim(), bizName: f.elements.bizName.value.trim() || "Nail Studio", services }); closeSheet(); toast('Saved');
+  },
+  async paste(f) { const t = f.elements.t.value.trim(); if (t) doImport(t); }
+};
+document.addEventListener('submit', async e => { e.preventDefault(); const f = e.target, h = FORMS[f.dataset.form]; if (!h) return; const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true; try { await h(f); } catch (err) {} finally { if (btn && btn.isConnected) btn.disabled = false; } });
+
+/* ---------- start ---------- */
+mode = 'local'; loadLocal();
+if (!standalone()) setBanner('Open the app from its Home Screen icon so your records stay safe. Settings shows how to add it.');
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+addEventListener('storage', e => { if (e.key === LS) { loadLocal(); render(); } });
+render();
+function maybeAskBackup() {
+  const p = getPref();
+  if (!p.on || !hasData() || daysSince(lastBackup()) < p.every || !scrim.hidden) return;
+  let asked = ''; try { asked = localStorage.getItem(LSA) || ''; } catch (e) {}
+  if (asked === today()) return;
+  try { localStorage.setItem(LSA, today()); } catch (e) {}
+  const lb = lastBackup();
+  openSheet(`<h2>Time for your ${p.every === 1 ? 'daily' : 'weekly'} backup</h2><p>${lb ? 'Your last backup was on ' + esc(fmtDay(lb)) + '.' : 'You haven\'t saved a backup yet.'} Tap <b>Save backup</b>, then choose <b>Save to Files</b> and <b>iCloud Drive</b>.</p><p class="sub">If you tap Later, the app asks again tomorrow. You can change how often in Settings.</p><div class="acts"><button class="btn ghost" data-act="close">Later</button><button class="btn mint" data-act="export">Save backup</button></div>`);
+}
+setTimeout(maybeAskBackup, 600);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(maybeAskBackup, 400); });
+}
+</script>
+</body>
+</html>
